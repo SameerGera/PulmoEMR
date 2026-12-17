@@ -1,0 +1,9 @@
+pub mod attachments;
+pub mod formulary;
+pub mod pdf;
+pub mod patients;
+pub mod rx_groups;
+pub mod settings;
+pub mod templates;
+pub mod trends;
+pub mod visits;

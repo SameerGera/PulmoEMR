@@ -1,0 +1,152 @@
+{
+  "drugs": [
+    {"brandName": "Asthalin", "genericSalt": "Salbutamol", "formulation": "MDI", "strength": "100 mcg", "defaultDosage": "2 puffs SOS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Shake. Use with spacer if needed", "isFavorite": true},
+    {"brandName": "Asthalin", "genericSalt": "Salbutamol", "formulation": "RESPULE", "strength": "2.5 mg", "defaultDosage": "1 respule TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": false},
+    {"brandName": "Levolin", "genericSalt": "Levosalbutamol", "formulation": "MDI", "strength": "50 mcg", "defaultDosage": "2 puffs SOS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Shake. Use with spacer if needed", "isFavorite": false},
+    {"brandName": "Levolin", "genericSalt": "Levosalbutamol", "formulation": "RESPULE", "strength": "1.25 mg", "defaultDosage": "1 respule TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": false},
+    {"brandName": "Levolin", "genericSalt": "Levosalbutamol", "formulation": "RESPULE", "strength": "0.63 mg", "defaultDosage": "1 respule TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": false},
+    {"brandName": "Duolin", "genericSalt": "Salbutamol + Ipratropium", "formulation": "MDI", "strength": "100/20 mcg", "defaultDosage": "2 puffs TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Shake. Use with spacer if needed", "isFavorite": false},
+    {"brandName": "Duolin", "genericSalt": "Salbutamol + Ipratropium", "formulation": "RESPULE", "strength": "2.5 mg/500 mcg", "defaultDosage": "1 respule TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": true},
+    {"brandName": "Ipravent", "genericSalt": "Ipratropium", "formulation": "RESPULE", "strength": "500 mcg", "defaultDosage": "1 respule TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": false},
+    {"brandName": "Aerocort", "genericSalt": "Levosalbutamol + Beclomethasone", "formulation": "MDI", "strength": "50/50 mcg", "defaultDosage": "2 puffs TDS", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Tiova", "genericSalt": "Tiotropium", "formulation": "DPI", "strength": "18 mcg", "defaultDosage": "1 cap OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": true},
+    {"brandName": "Tiova", "genericSalt": "Tiotropium", "formulation": "MDI", "strength": "9 mcg", "defaultDosage": "2 puffs OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Shake before use", "isFavorite": false},
+    {"brandName": "Duova", "genericSalt": "Tiotropium + Formoterol", "formulation": "DPI", "strength": "18/12 mcg", "defaultDosage": "1 cap OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": false},
+    {"brandName": "Glycohale", "genericSalt": "Glycopyrronium", "formulation": "DPI", "strength": "50 mcg", "defaultDosage": "1 cap OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": false},
+    {"brandName": "Foratec", "genericSalt": "Formoterol", "formulation": "DPI", "strength": "12 mcg", "defaultDosage": "1 cap BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": false},
+    {"brandName": "Spiolto", "genericSalt": "Tiotropium + Olodaterol", "formulation": "MDI", "strength": "2.5/2.5 mcg", "defaultDosage": "2 puffs OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Slow deep breath", "isFavorite": false},
+    {"brandName": "Ultibro", "genericSalt": "Indacaterol + Glycopyrronium", "formulation": "DPI", "strength": "110/50 mcg", "defaultDosage": "1 cap OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": false},
+    {"brandName": "Anoro", "genericSalt": "Umeclidinium + Vilanterol", "formulation": "DPI", "strength": "62.5/25 mcg", "defaultDosage": "1 puff OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply", "isFavorite": false},
+    {"brandName": "Budecort", "genericSalt": "Budesonide", "formulation": "MDI", "strength": "200 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Budecort", "genericSalt": "Budesonide", "formulation": "RESPULE", "strength": "0.5 mg", "defaultDosage": "1 respule BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes. Rinse mouth", "isFavorite": true},
+    {"brandName": "Budecort", "genericSalt": "Budesonide", "formulation": "RESPULE", "strength": "1 mg", "defaultDosage": "1 respule BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes. Rinse mouth", "isFavorite": false},
+    {"brandName": "Foracort 100", "genericSalt": "Formoterol + Budesonide", "formulation": "MDI", "strength": "6/100 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": true},
+    {"brandName": "Foracort 200", "genericSalt": "Formoterol + Budesonide", "formulation": "MDI", "strength": "6/200 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": true},
+    {"brandName": "Foracort 400", "genericSalt": "Formoterol + Budesonide", "formulation": "DPI", "strength": "6/400 mcg", "defaultDosage": "1 cap BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Foracort", "genericSalt": "Formoterol + Budesonide", "formulation": "RESPULE", "strength": "20 mcg/0.5 mg", "defaultDosage": "1 respule BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Seroflo 125", "genericSalt": "Salmeterol + Fluticasone", "formulation": "MDI", "strength": "25/125 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Seroflo 250", "genericSalt": "Salmeterol + Fluticasone", "formulation": "MDI", "strength": "25/250 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Seroflo", "genericSalt": "Salmeterol + Fluticasone", "formulation": "DPI", "strength": "50/250 mcg", "defaultDosage": "1 cap BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Budamate 200", "genericSalt": "Formoterol + Budesonide", "formulation": "MDI", "strength": "6/200 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Budamate", "genericSalt": "Formoterol + Budesonide", "formulation": "DPI", "strength": "6/400 mcg", "defaultDosage": "1 cap BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Maxiflo 250", "genericSalt": "Formoterol + Fluticasone", "formulation": "MDI", "strength": "6/250 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Beclate 200", "genericSalt": "Beclomethasone", "formulation": "MDI", "strength": "200 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Flohale", "genericSalt": "Fluticasone", "formulation": "MDI", "strength": "125 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Triohale", "genericSalt": "Tiotropium + Formoterol + Ciclesonide", "formulation": "DPI", "strength": "18/12/400 mcg", "defaultDosage": "1 cap OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Glycohale FB", "genericSalt": "Glycopyrronium + Formoterol + Budesonide", "formulation": "DPI", "strength": "25/12/400 mcg", "defaultDosage": "1 cap BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Trelegy", "genericSalt": "Fluticasone + Umeclidinium + Vilanterol", "formulation": "DPI", "strength": "100/62.5/25 mcg", "defaultDosage": "1 puff OD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Inhale deeply. Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Trimbow", "genericSalt": "Beclomethasone + Formoterol + Glycopyrronium", "formulation": "MDI", "strength": "100/6/12.5 mcg", "defaultDosage": "2 puffs BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Rinse mouth after use", "isFavorite": false},
+    {"brandName": "Mucomix", "genericSalt": "Acetylcysteine", "formulation": "RESPULE", "strength": "2 ml", "defaultDosage": "1 respule BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nebulise over 10 minutes", "isFavorite": false},
+    {"brandName": "Wysolone", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "5 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Wysolone", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "", "defaultTiming": "After food", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": true},
+    {"brandName": "Wysolone", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "20 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Omnacortil", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Dexona", "genericSalt": "Dexamethasone", "formulation": "TAB", "strength": "0.5 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Medrol", "genericSalt": "Methylprednisolone", "formulation": "TAB", "strength": "8 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Augmentin", "genericSalt": "Amoxicillin + Clavulanate", "formulation": "TAB", "strength": "625 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Mox", "genericSalt": "Amoxicillin", "formulation": "CAP", "strength": "500 mg", "defaultDosage": "1-1-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Azithral", "genericSalt": "Azithromycin", "formulation": "TAB", "strength": "500 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 3, "defaultDeviceInstruction": "", "isFavorite": true},
+    {"brandName": "Moxicip", "genericSalt": "Moxifloxacin", "formulation": "TAB", "strength": "400 mg", "defaultDosage": "1-0-0", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Levoflox", "genericSalt": "Levofloxacin", "formulation": "TAB", "strength": "500 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Cepodem", "genericSalt": "Cefpodoxime", "formulation": "TAB", "strength": "200 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Taxim-O", "genericSalt": "Cefixime", "formulation": "TAB", "strength": "200 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Doxt", "genericSalt": "Doxycycline", "formulation": "CAP", "strength": "100 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Claribid", "genericSalt": "Clarithromycin", "formulation": "TAB", "strength": "500 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 7, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Farobact", "genericSalt": "Faropenem", "formulation": "TAB", "strength": "200 mg", "defaultDosage": "1-1-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Cefakind", "genericSalt": "Cefuroxime", "formulation": "TAB", "strength": "500 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Amoxyclav", "genericSalt": "Amoxicillin + Clavulanate", "formulation": "SYP", "strength": "228.5 mg/5 ml", "defaultDosage": "5 ml BD", "defaultTiming": "After food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Mucinac", "genericSalt": "Acetylcysteine", "formulation": "TAB", "strength": "600 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Ambrodil", "genericSalt": "Ambroxol", "formulation": "TAB", "strength": "30 mg", "defaultDosage": "1-1-1", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Ab-flo", "genericSalt": "Acebrophylline", "formulation": "CAP", "strength": "100 mg", "defaultDosage": "1-0-1", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Montair", "genericSalt": "Montelukast", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": true},
+    {"brandName": "Montair", "genericSalt": "Montelukast", "formulation": "TAB", "strength": "5 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Montair LC", "genericSalt": "Montelukast + Levocetirizine", "formulation": "TAB", "strength": "10/5 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": true},
+    {"brandName": "Levocet", "genericSalt": "Levocetirizine", "formulation": "TAB", "strength": "5 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Allegra", "genericSalt": "Fexofenadine", "formulation": "TAB", "strength": "120 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Bilagra", "genericSalt": "Bilastine", "formulation": "TAB", "strength": "20 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Cetzine", "genericSalt": "Cetirizine", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Dolo", "genericSalt": "Paracetamol", "formulation": "TAB", "strength": "650 mg", "defaultDosage": "1 SOS", "defaultTiming": "After food", "defaultDurationDays": 3, "defaultDeviceInstruction": "", "isFavorite": true},
+    {"brandName": "Calpol", "genericSalt": "Paracetamol", "formulation": "SYP", "strength": "250 mg/5 ml", "defaultDosage": "5 ml TDS", "defaultTiming": "After food", "defaultDurationDays": 3, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Pan", "genericSalt": "Pantoprazole", "formulation": "TAB", "strength": "40 mg", "defaultDosage": "1-0-0", "defaultTiming": "Before food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Pan-D", "genericSalt": "Pantoprazole + Domperidone", "formulation": "TAB", "strength": "40/30 mg", "defaultDosage": "1-0-0", "defaultTiming": "Before food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Razo", "genericSalt": "Rabeprazole", "formulation": "TAB", "strength": "20 mg", "defaultDosage": "1-0-0", "defaultTiming": "Before food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Rantac", "genericSalt": "Ranitidine", "formulation": "TAB", "strength": "150 mg", "defaultDosage": "1-0-1", "defaultTiming": "Before food", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Ascoril LS", "genericSalt": "Levosalbutamol + Ambroxol + Guaifenesin", "formulation": "SYP", "strength": "5 ml", "defaultDosage": "5 ml TDS", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Alex", "genericSalt": "Phenylephrine + Chlorpheniramine + Dextromethorphan", "formulation": "SYP", "strength": "5 ml", "defaultDosage": "5 ml TDS", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Grilinctus", "genericSalt": "Dextromethorphan + Chlorpheniramine", "formulation": "SYP", "strength": "5 ml", "defaultDosage": "5 ml TDS", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Deriphylline", "genericSalt": "Etofylline + Theophylline", "formulation": "TAB", "strength": "150 mg", "defaultDosage": "1-0-1", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Synasma", "genericSalt": "Doxofylline", "formulation": "TAB", "strength": "400 mg", "defaultDosage": "1-0-1", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Telma", "genericSalt": "Telmisartan", "formulation": "TAB", "strength": "40 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Amlong", "genericSalt": "Amlodipine", "formulation": "TAB", "strength": "5 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Telma-AM", "genericSalt": "Telmisartan + Amlodipine", "formulation": "TAB", "strength": "40/5 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Losar", "genericSalt": "Losartan", "formulation": "TAB", "strength": "50 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Cilacar", "genericSalt": "Cilnidipine", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Glycomet", "genericSalt": "Metformin", "formulation": "TAB", "strength": "500 mg", "defaultDosage": "1-0-1", "defaultTiming": "After food", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Amaryl", "genericSalt": "Glimepiride", "formulation": "TAB", "strength": "1 mg", "defaultDosage": "1-0-0", "defaultTiming": "Before food", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Jardiance", "genericSalt": "Empagliflozin", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "1-0-0", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Atorva", "genericSalt": "Atorvastatin", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Rosuvas", "genericSalt": "Rosuvastatin", "formulation": "TAB", "strength": "10 mg", "defaultDosage": "0-0-1", "defaultTiming": "Night", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Ecosprin", "genericSalt": "Aspirin", "formulation": "TAB", "strength": "75 mg", "defaultDosage": "0-0-1", "defaultTiming": "After food", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Clopilet", "genericSalt": "Clopidogrel", "formulation": "TAB", "strength": "75 mg", "defaultDosage": "0-0-1", "defaultTiming": "After food", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Thyronorm", "genericSalt": "Levothyroxine", "formulation": "TAB", "strength": "50 mcg", "defaultDosage": "1-0-0", "defaultTiming": "Empty stomach", "defaultDurationDays": null, "defaultDeviceInstruction": "", "isFavorite": false},
+    {"brandName": "Flomist", "genericSalt": "Fluticasone", "formulation": "OTHER", "strength": "50 mcg/spray", "defaultDosage": "2 sprays BD", "defaultTiming": "", "defaultDurationDays": null, "defaultDeviceInstruction": "Nasal spray", "isFavorite": false},
+    {"brandName": "Nasoclear", "genericSalt": "Sodium chloride", "formulation": "DROPS", "strength": "0.65%", "defaultDosage": "2 drops TDS", "defaultTiming": "", "defaultDurationDays": 5, "defaultDeviceInstruction": "", "isFavorite": false}
+  ],
+  "groups": [
+    {
+      "name": "Acute Asthma Exacerbation",
+      "category": "Pulmonology",
+      "items": [
+        {"brandName": "Asthalin", "genericSalt": "Salbutamol", "formulation": "MDI", "strength": "100 mcg", "isTapered": false, "dosagePattern": "2 puffs SOS", "timing": "", "deviceInstruction": "Shake. Use with spacer if needed", "durationDays": null, "taperSteps": []},
+        {"brandName": "Foracort 200", "genericSalt": "Formoterol + Budesonide", "formulation": "MDI", "strength": "6/200 mcg", "isTapered": false, "dosagePattern": "2 puffs BD", "timing": "", "deviceInstruction": "Rinse mouth after use", "durationDays": null, "taperSteps": []},
+        {"brandName": "Budecort", "genericSalt": "Budesonide", "formulation": "RESPULE", "strength": "0.5 mg", "isTapered": false, "dosagePattern": "1 respule BD", "timing": "", "deviceInstruction": "Nebulise over 10 minutes. Rinse mouth", "durationDays": 5, "taperSteps": []},
+        {"brandName": "Wysolone", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "10 mg", "isTapered": true, "dosagePattern": "", "timing": "After food", "deviceInstruction": "", "durationDays": null, "taperSteps": [
+          {"stepOrder": 1, "doseText": "40 mg OD", "durationDays": 5},
+          {"stepOrder": 2, "doseText": "20 mg OD", "durationDays": 5},
+          {"stepOrder": 3, "doseText": "10 mg OD", "durationDays": 5}
+        ]},
+        {"brandName": "Montair", "genericSalt": "Montelukast", "formulation": "TAB", "strength": "10 mg", "isTapered": false, "dosagePattern": "0-0-1", "timing": "Night", "deviceInstruction": "", "durationDays": null, "taperSteps": []}
+      ]
+    },
+    {
+      "name": "COPD Exacerbation",
+      "category": "Pulmonology",
+      "items": [
+        {"brandName": "Duolin", "genericSalt": "Salbutamol + Ipratropium", "formulation": "RESPULE", "strength": "2.5 mg/500 mcg", "isTapered": false, "dosagePattern": "1 respule TDS", "timing": "", "deviceInstruction": "Nebulise over 10 minutes", "durationDays": 5, "taperSteps": []},
+        {"brandName": "Budecort", "genericSalt": "Budesonide", "formulation": "RESPULE", "strength": "0.5 mg", "isTapered": false, "dosagePattern": "1 respule BD", "timing": "", "deviceInstruction": "Nebulise over 10 minutes. Rinse mouth", "durationDays": 5, "taperSteps": []},
+        {"brandName": "Wysolone", "genericSalt": "Prednisolone", "formulation": "TAB", "strength": "10 mg", "isTapered": true, "dosagePattern": "", "timing": "After food", "deviceInstruction": "", "durationDays": null, "taperSteps": [
+          {"stepOrder": 1, "doseText": "40 mg OD", "durationDays": 5},
+          {"stepOrder": 2, "doseText": "20 mg OD", "durationDays": 5}
+        ]},
+        {"brandName": "Azithral", "genericSalt": "Azithromycin", "formulation": "TAB", "strength": "500 mg", "isTapered": false, "dosagePattern": "1-0-0", "timing": "After food", "deviceInstruction": "", "durationDays": 3, "taperSteps": []},
+        {"brandName": "Tiova", "genericSalt": "Tiotropium", "formulation": "DPI", "strength": "18 mcg", "isTapered": false, "dosagePattern": "1 cap OD", "timing": "", "deviceInstruction": "Inhale deeply", "durationDays": null, "taperSteps": []}
+      ]
+    },
+    {
+      "name": "URTI Symptomatic",
+      "category": "General",
+      "items": [
+        {"brandName": "Dolo", "genericSalt": "Paracetamol", "formulation": "TAB", "strength": "650 mg", "isTapered": false, "dosagePattern": "1 SOS", "timing": "After food", "deviceInstruction": "", "durationDays": 3, "taperSteps": []},
+        {"brandName": "Montair LC", "genericSalt": "Montelukast + Levocetirizine", "formulation": "TAB", "strength": "10/5 mg", "isTapered": false, "dosagePattern": "0-0-1", "timing": "Night", "deviceInstruction": "", "durationDays": 5, "taperSteps": []},
+        {"brandName": "Ascoril LS", "genericSalt": "Levosalbutamol + Ambroxol + Guaifenesin", "formulation": "SYP", "strength": "5 ml", "isTapered": false, "dosagePattern": "5 ml TDS", "timing": "", "deviceInstruction": "", "durationDays": 5, "taperSteps": []},
+        {"brandName": "Pan", "genericSalt": "Pantoprazole", "formulation": "TAB", "strength": "40 mg", "isTapered": false, "dosagePattern": "1-0-0", "timing": "Before food", "deviceInstruction": "", "durationDays": 5, "taperSteps": []}
+      ]
+    },
+    {
+      "name": "Stable Asthma",
+      "category": "Pulmonology",
+      "items": [
+        {"brandName": "Foracort 200", "genericSalt": "Formoterol + Budesonide", "formulation": "MDI", "strength": "6/200 mcg", "isTapered": false, "dosagePattern": "2 puffs BD", "timing": "", "deviceInstruction": "Rinse mouth after use", "durationDays": null, "taperSteps": []},
+        {"brandName": "Montair", "genericSalt": "Montelukast", "formulation": "TAB", "strength": "10 mg", "isTapered": false, "dosagePattern": "0-0-1", "timing": "Night", "deviceInstruction": "", "durationDays": null, "taperSteps": []}
+      ]
+    }
+  ],
+  "templates": [
+    {"templateType": "chief_complaint", "title": "Cough", "payload": {"text": "Cough"}},
+    {"templateType": "chief_complaint", "title": "Dyspnea", "payload": {"text": "Dyspnea"}},
+    {"templateType": "chief_complaint", "title": "Wheeze", "payload": {"text": "Wheeze"}},
+    {"templateType": "advice", "title": "Inhaler technique", "payload": {"text": "Use with spacer. Rinse mouth after ICS."}},
+    {"templateType": "advice", "title": "Smoking cessation", "payload": {"text": "Stop smoking. Avoid smoke and dust."}},
+    {"templateType": "lab_panel", "title": "Routine respiratory", "payload": {"tests": ["CBC", "CXR PA", "Spirometry"]}}
+  ]
+}

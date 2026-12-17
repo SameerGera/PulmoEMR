@@ -1,0 +1,191 @@
+import { useQuery } from "@tanstack/react-query";
+import { CircleHelp, Search, Settings, UserPlus } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FormularyScreen } from "../../features/formulary/FormularyScreen";
+import { VisitPad } from "../../features/visit/VisitPad";
+import { PatientChart } from "../../features/patients/PatientChart";
+import { PatientForm } from "../../features/patients/PatientForm";
+import { PatientRegistry } from "../../features/patients/PatientRegistry";
+import { RxGroupsScreen } from "../../features/rx-groups/RxGroupsScreen";
+import { SettingsScreen } from "../../features/settings/SettingsScreen";
+import { TemplatesScreen } from "../../features/templates/TemplatesScreen";
+import { TrendPanel } from "../../features/trends/TrendPanel";
+import { DocumentVault } from "../../features/vault/DocumentVault";
+import { getClinicSettings } from "../../lib/ipc";
+import { SHORTCUTS, isDismissChord, isNewPatientChord, isPaletteChord, isSaveChord, isSettingsChord } from "../../lib/shortcuts";
+import { useShell } from "../../stores/shell";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Toaster } from "@/components/ui/toast";
+import { CommandPalette } from "./CommandPalette";
+
+export function AppShell() {
+  const view = useShell((state) => state.view);
+  const paletteOpen = useShell((state) => state.paletteOpen);
+  const formMode = useShell((state) => state.formMode);
+  const openPalette = useShell((state) => state.openPalette);
+  const closePalette = useShell((state) => state.closePalette);
+  const openCreate = useShell((state) => state.openCreate);
+  const closeForm = useShell((state) => state.closeForm);
+  const showRegistry = useShell((state) => state.showRegistry);
+  const showSettings = useShell((state) => state.showSettings);
+  const showFormulary = useShell((state) => state.showFormulary);
+  const showRxGroups = useShell((state) => state.showRxGroups);
+  const showTemplates = useShell((state) => state.showTemplates);
+  const showTrends = useShell((state) => state.showTrends);
+  const showVault = useShell((state) => state.showVault);
+  const patientId = useShell((state) => state.patientId);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const saverRef = useRef<(() => void) | null>(null);
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getClinicSettings });
+  const clinicName = settings.data?.clinicName.trim() || "PulmoEMR";
+
+  const registerSaver = useCallback((saver: (() => void) | null) => {
+    saverRef.current = saver;
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (isPaletteChord(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openPalette();
+        return;
+      }
+      if (isNewPatientChord(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openCreate();
+        return;
+      }
+      if (isSettingsChord(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        showSettings();
+        return;
+      }
+      if (isSaveChord(event)) {
+        if (saverRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          saverRef.current();
+        }
+        return;
+      }
+      if (isDismissChord(event)) {
+        if (helpOpen) {
+          event.preventDefault();
+          event.stopPropagation();
+          setHelpOpen(false);
+          return;
+        }
+        if (formMode) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeForm();
+          return;
+        }
+        if (paletteOpen) {
+          event.preventDefault();
+          event.stopPropagation();
+          closePalette();
+          return;
+        }
+        if (document.querySelector("[data-slot='sheet-content'], [data-slot='dialog-content']")) {
+          return;
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [closeForm, closePalette, formMode, helpOpen, openCreate, openPalette, paletteOpen, showSettings]);
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex min-h-12 flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-1">
+        <div className="min-w-0 flex-1 truncate text-sm font-semibold text-teal-800">{clinicName}</div>
+        <button type="button" onClick={showRegistry} className={`rounded px-2 py-1 text-sm ${view === "registry" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Registry
+        </button>
+        <button type="button" onClick={openPalette} className="inline-flex items-center gap-1 rounded px-2 py-1 text-sm text-slate-700">
+          <Search size={14} aria-hidden />
+          Search
+        </button>
+        <Button type="button" size="sm" onClick={openCreate}>
+          <UserPlus size={14} aria-hidden />
+          New patient
+        </Button>
+        <button type="button" onClick={showFormulary} className={`rounded px-2 py-1 text-sm ${view === "formulary" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Formulary
+        </button>
+        <button type="button" onClick={showRxGroups} className={`rounded px-2 py-1 text-sm ${view === "rxGroups" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Rx groups
+        </button>
+        <button type="button" onClick={showTemplates} className={`rounded px-2 py-1 text-sm ${view === "templates" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Templates
+        </button>
+        <button type="button" disabled={!patientId} onClick={showTrends} className={`rounded px-2 py-1 text-sm ${view === "trends" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Trends
+        </button>
+        <button type="button" disabled={!patientId} onClick={showVault} className={`rounded px-2 py-1 text-sm ${view === "vault" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          Documents
+        </button>
+        <button type="button" onClick={showSettings} className={`inline-flex items-center gap-1 rounded px-2 py-1 text-sm ${view === "settings" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+          <Settings size={14} aria-hidden />
+          Settings
+        </button>
+        <button type="button" aria-label="Keyboard shortcuts" onClick={() => setHelpOpen(true)} className="rounded p-1 text-slate-500 transition-colors duration-150 hover:bg-slate-100">
+          <CircleHelp size={16} />
+        </button>
+      </header>
+      <main className="flex min-h-0 flex-1 flex-col">
+        {view === "registry" ? <PatientRegistry /> : null}
+        {view === "patient" ? <PatientChart /> : null}
+        {view === "visit" ? <VisitPad registerSaver={registerSaver} saveEnabled={formMode === null} /> : null}
+        {view === "settings" ? (
+          <SettingsScreen registerSaver={registerSaver} saveEnabled={formMode === null} />
+        ) : null}
+        {view === "formulary" ? (
+          <FormularyScreen registerSaver={registerSaver} saveEnabled={formMode === null} />
+        ) : null}
+        {view === "rxGroups" ? (
+          <RxGroupsScreen registerSaver={registerSaver} saveEnabled={formMode === null} />
+        ) : null}
+        {view === "templates" ? (
+          <TemplatesScreen registerSaver={registerSaver} saveEnabled={formMode === null} />
+        ) : null}
+        {view === "trends" && patientId ? (
+          <div className="min-h-0 flex-1 overflow-auto p-4">
+            <TrendPanel patientId={patientId} />
+          </div>
+        ) : null}
+        {view === "vault" ? <DocumentVault /> : null}
+      </main>
+      <footer className="flex flex-wrap gap-3 border-t border-slate-200 bg-white px-3 py-1 text-xs text-slate-500">
+        {SHORTCUTS.filter((shortcut) => shortcut.active).map((shortcut) => (
+          <span key={shortcut.id}>
+            {shortcut.chord} {shortcut.label}
+          </span>
+        ))}
+      </footer>
+      {paletteOpen ? <CommandPalette /> : null}
+      {formMode ? <PatientForm registerSaver={registerSaver} /> : null}
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
+          </DialogHeader>
+          <ul className="max-h-80 space-y-1 overflow-auto px-3 py-2 text-sm">
+            {SHORTCUTS.map((shortcut) => (
+              <li key={shortcut.id} className="flex justify-between gap-3">
+                <span className="text-slate-500">{shortcut.label}</span>
+                <span className="font-medium text-slate-900">{shortcut.chord}</span>
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+      <Toaster />
+    </div>
+  );
+}
