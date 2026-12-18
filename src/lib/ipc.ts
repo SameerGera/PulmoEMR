@@ -509,6 +509,69 @@ export function readAttachmentBytes(id: string): Promise<{ mimeType: string; dat
   return command<{ mimeType: string; dataBase64: string }>("read_attachment_bytes", { id });
 }
 
+export type CloudBackupStatus = {
+  hasOAuthConfig: boolean;
+  connectedEmail: string | null;
+  hasSavedPassphrase: boolean;
+  autoBackupEnabled: boolean;
+  syncAttachmentsEnabled: boolean;
+  syncedAttachmentCount: number;
+  pendingAttachmentCount: number;
+  lastBackupAt: string | null;
+  lastBackupFilename: string | null;
+  lastBackupSizeBytes: number | null;
+  lastError: string | null;
+};
+
+export type CloudBackupFile = {
+  id: string;
+  name: string;
+  createdTime: string | null;
+  sizeBytes: number | null;
+};
+
+export type RestoreSummary = {
+  restoredAttachments: number;
+  missingOnDrive: number;
+  failedDecryptAttachments: number;
+};
+
+export function getCloudBackupStatus(): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("get_cloud_backup_status");
+}
+
+export function connectGoogleDrive(): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("connect_google_drive");
+}
+
+export function disconnectGoogleDrive(): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("disconnect_google_drive");
+}
+
+export function setBackupPassphrase(passphrase: string, remember: boolean): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("set_backup_passphrase", { passphrase, remember });
+}
+
+export function setAutoBackupEnabled(enabled: boolean): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("set_auto_backup_enabled", { enabled });
+}
+
+export function setSyncAttachmentsEnabled(enabled: boolean): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("set_sync_attachments_enabled", { enabled });
+}
+
+export function runCloudBackup(passphraseOverride: string | null): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("run_cloud_backup", { passphraseOverride });
+}
+
+export function listCloudBackups(): Promise<CloudBackupFile[]> {
+  return command<CloudBackupFile[]>("list_cloud_backups");
+}
+
+export function restoreCloudBackup(fileId: string, passphrase: string, restoreAttachments: boolean): Promise<RestoreSummary> {
+  return command<RestoreSummary>("restore_cloud_backup", { fileId, passphrase, restoreAttachments });
+}
+
 export function ageLabel(ageYears: number | null, dob: string | null): string {
   if (ageYears !== null) {
     return String(ageYears);

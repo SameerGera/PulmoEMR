@@ -11,7 +11,7 @@ import { SettingsScreen } from "../../features/settings/SettingsScreen";
 import { TemplatesScreen } from "../../features/templates/TemplatesScreen";
 import { TrendPanel } from "../../features/trends/TrendPanel";
 import { DocumentVault } from "../../features/vault/DocumentVault";
-import { getClinicSettings, getPatient } from "../../lib/ipc";
+import { getClinicSettings, getCloudBackupStatus, getPatient, runCloudBackup } from "../../lib/ipc";
 import { SHORTCUTS, isDismissChord, isNewPatientChord, isPaletteChord, isSaveChord, isSettingsChord } from "../../lib/shortcuts";
 import { useShell } from "../../stores/shell";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export function AppShell() {
   const showPatient = useShell((state) => state.showPatient);
   const [helpOpen, setHelpOpen] = useState(false);
   const saverRef = useRef<(() => void) | null>(null);
+  const autoBackupStarted = useRef(false);
   const settings = useQuery({ queryKey: ["settings"], queryFn: getClinicSettings });
   const clinicName = settings.data?.clinicName.trim() || "PulmoEMR";
   const activePatient = useQuery({
@@ -50,6 +51,25 @@ export function AppShell() {
 
   const registerSaver = useCallback((saver: (() => void) | null) => {
     saverRef.current = saver;
+  }, []);
+
+  useEffect(() => {
+    if (autoBackupStarted.current) {
+      return;
+    }
+    autoBackupStarted.current = true;
+    void getCloudBackupStatus()
+      .then((status) => {
+        if (!status.connectedEmail || !status.hasSavedPassphrase || !status.autoBackupEnabled) {
+          return;
+        }
+        const last = status.lastBackupAt ? Date.parse(status.lastBackupAt) : Number.NaN;
+        if (Number.isFinite(last) && Date.now() - last < 24 * 60 * 60 * 1000) {
+          return;
+        }
+        return runCloudBackup(null);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {

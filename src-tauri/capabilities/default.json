@@ -9,6 +9,10 @@
       "identifier": "opener:allow-open-path",
       "allow": [{ "path": "$LOCALDATA/PulmoEMR/print-cache/*.pdf" }]
     },
-    "dialog:allow-open"
+    "dialog:allow-open",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://accounts.google.com/*" }]
+    }
   ]
 }

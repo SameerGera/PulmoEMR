@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
+import { CloudBackupCard } from "./CloudBackupCard";
 import {
   asIpcError,
   getClinicSettings,
@@ -202,6 +203,7 @@ export function SettingsScreen({ registerSaver, saveEnabled }: Props) {
       </form>
       </CardContent>
       </Card>
+      <CloudBackupCard />
     </section>
   );
 }

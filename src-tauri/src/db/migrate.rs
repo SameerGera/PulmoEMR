@@ -3,7 +3,12 @@ use rusqlite::{Transaction, TransactionBehavior};
 use crate::db::now_iso;
 use crate::error::AppError;
 
-const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("migrations/001_initial_schema.sql"))];
+pub const LATEST_MIGRATION_VERSION: i64 = 2;
+
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("migrations/001_initial_schema.sql")),
+    (2, include_str!("migrations/002_cloud_backup.sql")),
+];
 
 pub fn run(conn: &mut rusqlite::Connection) -> Result<(), AppError> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;

@@ -1,4 +1,5 @@
 pub mod attachments;
+pub mod cloud;
 pub mod formulary;
 pub mod pdf;
 pub mod patients;

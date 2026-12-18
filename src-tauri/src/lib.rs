@@ -1,3 +1,4 @@
+mod cloud;
 mod commands;
 mod db;
 mod error;
@@ -7,7 +8,7 @@ mod state;
 
 use std::path::PathBuf;
 
-use state::Db;
+use state::{CloudAuthCache, CloudOpGuard, Db};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -21,9 +22,14 @@ pub fn run() {
             let cache = root.join("print-cache");
             std::fs::create_dir_all(&cache)?;
             pdf::prune_print_cache(&cache);
+            let backup_tmp = root.join("backup-tmp");
+            std::fs::create_dir_all(&backup_tmp)?;
+            cloud::crypto::prune_backup_tmp(&backup_tmp);
             let db_path: PathBuf = root.join("clinic.db");
             let conn = db::open_clinic_db(&db_path)?;
             app.manage(Db::new(conn));
+            app.manage(CloudAuthCache::new());
+            app.manage(CloudOpGuard::new());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -65,6 +71,15 @@ pub fn run() {
             commands::attachments::list_attachments_for_visit,
             commands::attachments::delete_attachment,
             commands::attachments::read_attachment_bytes,
+            commands::cloud::get_cloud_backup_status,
+            commands::cloud::connect_google_drive,
+            commands::cloud::disconnect_google_drive,
+            commands::cloud::set_backup_passphrase,
+            commands::cloud::set_auto_backup_enabled,
+            commands::cloud::set_sync_attachments_enabled,
+            commands::cloud::run_cloud_backup,
+            commands::cloud::list_cloud_backups,
+            commands::cloud::restore_cloud_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running PulmoEMR");
