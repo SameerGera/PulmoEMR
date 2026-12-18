@@ -46,7 +46,7 @@ import { adoptBundle, flushPersist, schedulePersist } from "./persist";
 import { startDraftVisit } from "./startVisit";
 
 const ZONES: readonly ZoneKey[] = ["RUL", "RML", "RLL", "LUL", "Lingular", "LLL"];
-const field = "w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm disabled:bg-slate-100";
+const field = "w-full rounded-md border border-slate-300 bg-slate-50/70 px-2 py-1 text-sm outline-none focus:bg-white disabled:bg-slate-100";
 
 const EMPTY_SPIRO: Spirometry = {
   id: "",
@@ -478,7 +478,7 @@ export function VisitPad({
     .slice(0, 12);
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 bg-slate-50">
       <aside className="w-[280px] shrink-0 overflow-auto border-r border-slate-200 bg-white p-3">
         <h1 className="text-sm font-semibold text-slate-900">{patient.fullName}</h1>
         <p className="text-sm text-slate-700">
@@ -511,7 +511,7 @@ export function VisitPad({
       </aside>
       <div
         id="visit-pad"
-        className="min-w-0 flex-1 overflow-auto p-3"
+        className="min-w-0 flex-1 overflow-auto bg-slate-50 p-3"
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) {
             return;
@@ -523,7 +523,7 @@ export function VisitPad({
           moveToNextField(event.target);
         }}
       >
-        <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 py-2">
+        <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-xs">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-900">
               {patient.fullName} · {ageLabel(patient.ageYears, patient.dob)} / {patient.sex} · {patient.uhid}
@@ -553,7 +553,7 @@ export function VisitPad({
           ) : null}
         </div>
 
-        <section id="visit-vitals" className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section id="visit-vitals" className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <h2 className="mb-2 text-xs font-semibold uppercase text-slate-500">Vitals</h2>
           <div className="flex flex-wrap gap-2 [&>*]:w-[7.5rem]">
             <Num label="Systolic mmHg" value={bundle.vitals.bpSystolic} disabled={readOnly} onChange={(value) => editVitals({ bpSystolic: value })} />
@@ -628,7 +628,7 @@ export function VisitPad({
           </div>
         </section>
 
-        <section id="visit-complaints" className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section id="visit-complaints" className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase text-slate-500">Complaints</h2>
             <TemplateSelect type="chief_complaint" templates={templates.data ?? []} disabled={readOnly} onPick={(id) => void useTemplate(id)} />
@@ -672,7 +672,7 @@ export function VisitPad({
           </button>
         </section>
 
-        <section className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <h2 className="mb-1 text-xs font-semibold uppercase text-slate-500">General exam</h2>
           <textarea
             className={field}
@@ -686,7 +686,7 @@ export function VisitPad({
         <Collapsible open={lungsOpen} onOpenChange={setLungsOpen}>
         <section
           id="visit-lungs"
-          className="mb-3 rounded border border-slate-200 bg-white p-2"
+          className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs"
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
               void flushPersist();
@@ -730,7 +730,7 @@ export function VisitPad({
         </Collapsible>
 
         <Collapsible open={spiroOpen || spirometryHasValues(bundle.spirometry)} onOpenChange={setSpiroOpen}>
-        <section id="visit-spiro" className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section id="visit-spiro" className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <CollapsibleTrigger className="text-xs font-semibold uppercase text-slate-500">Spirometry</CollapsibleTrigger>
           <CollapsibleContent>
             <div className="mt-2 grid grid-cols-4 gap-2">
@@ -762,7 +762,7 @@ export function VisitPad({
         </section>
         </Collapsible>
 
-        <section id="visit-rx" className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section id="visit-rx" className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <h2 className="text-xs font-semibold uppercase text-slate-500">Prescription</h2>
             <button type="button" disabled={readOnly} className="text-sm text-teal-800" onClick={() => void copyRx(false)}>
@@ -923,7 +923,7 @@ export function VisitPad({
           </ul>
         </section>
 
-        <section className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase text-slate-500">Diagnoses</h2>
             <TemplateSelect type="diagnosis" templates={templates.data ?? []} disabled={readOnly} onPick={(id) => void useTemplate(id)} />
@@ -969,7 +969,7 @@ export function VisitPad({
           </button>
         </section>
 
-        <section id="visit-advice" className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section id="visit-advice" className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase text-slate-500">Advice and follow-up</h2>
             <TemplateSelect type="advice" templates={templates.data ?? []} disabled={readOnly} onPick={(id) => void useTemplate(id)} />
@@ -1004,7 +1004,7 @@ export function VisitPad({
           </div>
         </section>
 
-        <section className="mb-3 rounded border border-slate-200 bg-white p-2">
+        <section className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase text-slate-500">Labs</h2>
             <TemplateSelect type="lab_panel" templates={templates.data ?? []} disabled={readOnly} onPick={(id) => void useTemplate(id)} />
@@ -1028,7 +1028,7 @@ export function VisitPad({
         </button>
         </section>
         {bundle.visit.status === "finalized" ? (
-          <section className="mb-3 rounded border border-slate-200 bg-white p-2">
+          <section className="mb-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs">
             <h2 className="mb-1 text-xs font-semibold uppercase text-slate-500">Addenda</h2>
             <ul className="mb-2 space-y-1 text-sm">
               {(addenda.data ?? []).map((note) => (

@@ -119,7 +119,7 @@ export function SettingsScreen({ registerSaver, saveEnabled }: Props) {
   }
 
   return (
-    <section className="min-h-0 flex-1 overflow-auto p-4">
+    <section className="min-h-0 flex-1 overflow-auto bg-slate-50 p-6">
       <h1 className="mb-3 text-base font-semibold">Clinic settings</h1>
       {settings.error ? <p className="mb-2 text-sm text-red-700">{asIpcError(settings.error).message}</p> : null}
       <Card className="max-w-2xl">
@@ -194,8 +194,8 @@ export function SettingsScreen({ registerSaver, saveEnabled }: Props) {
           Printable area {Number.isFinite(printableWidth) ? printableWidth.toFixed(1) : "—"} × {Number.isFinite(printableHeight) ? printableHeight.toFixed(1) : "—"} mm. Width must be at least 40 mm and height at least 50 mm.
         </p>
         {error ? <p className="col-span-2 text-sm text-red-700">{error}</p> : null}
-        <div className="col-span-2">
-          <Button type="submit" disabled={save.isPending || !settings.data}>
+        <div className="col-span-2 flex justify-end border-t border-slate-100 pt-3">
+          <Button type="submit" className="w-auto px-6" disabled={save.isPending || !settings.data}>
             {save.isSuccess ? "Saved" : "Save"}
           </Button>
         </div>

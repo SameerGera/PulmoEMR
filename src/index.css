@@ -25,6 +25,7 @@ body {
 }
 
 main {
+  background: #f8fafc;
   animation: view-fade 180ms ease-out;
 }
 

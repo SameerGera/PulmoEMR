@@ -3,5 +3,12 @@
   "identifier": "default",
   "description": "PulmoEMR main window",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:allow-open-path", "dialog:allow-open"]
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [{ "path": "$LOCALDATA/PulmoEMR/print-cache/*.pdf" }]
+    },
+    "dialog:allow-open"
+  ]
 }

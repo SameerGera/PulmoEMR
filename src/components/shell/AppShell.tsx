@@ -11,7 +11,7 @@ import { SettingsScreen } from "../../features/settings/SettingsScreen";
 import { TemplatesScreen } from "../../features/templates/TemplatesScreen";
 import { TrendPanel } from "../../features/trends/TrendPanel";
 import { DocumentVault } from "../../features/vault/DocumentVault";
-import { getClinicSettings } from "../../lib/ipc";
+import { getClinicSettings, getPatient } from "../../lib/ipc";
 import { SHORTCUTS, isDismissChord, isNewPatientChord, isPaletteChord, isSaveChord, isSettingsChord } from "../../lib/shortcuts";
 import { useShell } from "../../stores/shell";
 import { Button } from "@/components/ui/button";
@@ -35,10 +35,18 @@ export function AppShell() {
   const showTrends = useShell((state) => state.showTrends);
   const showVault = useShell((state) => state.showVault);
   const patientId = useShell((state) => state.patientId);
+  const showPatient = useShell((state) => state.showPatient);
   const [helpOpen, setHelpOpen] = useState(false);
   const saverRef = useRef<(() => void) | null>(null);
   const settings = useQuery({ queryKey: ["settings"], queryFn: getClinicSettings });
   const clinicName = settings.data?.clinicName.trim() || "PulmoEMR";
+  const activePatient = useQuery({
+    queryKey: ["patient", patientId],
+    queryFn: () => getPatient(patientId ?? ""),
+    enabled: Boolean(patientId),
+  });
+  const navClass = (active: boolean) =>
+    `rounded-full px-2.5 py-1 text-xs transition-colors duration-150 ${active ? "bg-white text-teal-800 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
 
   const registerSaver = useCallback((saver: (() => void) | null) => {
     saverRef.current = saver;
@@ -101,42 +109,40 @@ export function AppShell() {
   }, [closeForm, closePalette, formMode, helpOpen, openCreate, openPalette, paletteOpen, showSettings]);
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="flex min-h-12 flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-1">
-        <div className="min-w-0 flex-1 truncate text-sm font-semibold text-teal-800">{clinicName}</div>
-        <button type="button" onClick={showRegistry} className={`rounded px-2 py-1 text-sm ${view === "registry" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Registry
-        </button>
-        <button type="button" onClick={openPalette} className="inline-flex items-center gap-1 rounded px-2 py-1 text-sm text-slate-700">
-          <Search size={14} aria-hidden />
-          Search
-        </button>
-        <Button type="button" size="sm" onClick={openCreate}>
-          <UserPlus size={14} aria-hidden />
-          New patient
-        </Button>
-        <button type="button" onClick={showFormulary} className={`rounded px-2 py-1 text-sm ${view === "formulary" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Formulary
-        </button>
-        <button type="button" onClick={showRxGroups} className={`rounded px-2 py-1 text-sm ${view === "rxGroups" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Rx groups
-        </button>
-        <button type="button" onClick={showTemplates} className={`rounded px-2 py-1 text-sm ${view === "templates" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Templates
-        </button>
-        <button type="button" disabled={!patientId} onClick={showTrends} className={`rounded px-2 py-1 text-sm ${view === "trends" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Trends
-        </button>
-        <button type="button" disabled={!patientId} onClick={showVault} className={`rounded px-2 py-1 text-sm ${view === "vault" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          Documents
-        </button>
-        <button type="button" onClick={showSettings} className={`inline-flex items-center gap-1 rounded px-2 py-1 text-sm ${view === "settings" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
-          <Settings size={14} aria-hidden />
-          Settings
-        </button>
-        <button type="button" aria-label="Keyboard shortcuts" onClick={() => setHelpOpen(true)} className="rounded p-1 text-slate-500 transition-colors duration-150 hover:bg-slate-100">
-          <CircleHelp size={16} />
-        </button>
+    <div className="flex h-full flex-col bg-slate-50">
+      <header className="flex min-h-12 flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-1.5">
+        <div className="min-w-0 shrink truncate text-sm font-semibold text-teal-800">{clinicName}</div>
+        <nav className="flex flex-wrap items-center gap-0.5 rounded-full bg-slate-100 p-0.5">
+          <button type="button" onClick={showRegistry} className={navClass(view === "registry" || view === "patient" || view === "visit")}>Registry</button>
+          <button type="button" onClick={showFormulary} className={navClass(view === "formulary")}>Formulary</button>
+          <button type="button" onClick={showRxGroups} className={navClass(view === "rxGroups")}>Rx groups</button>
+          <button type="button" onClick={showTemplates} className={navClass(view === "templates")}>Templates</button>
+          <button type="button" onClick={showTrends} className={navClass(view === "trends")}>Trends</button>
+          <button type="button" onClick={showVault} className={navClass(view === "vault")}>Documents</button>
+        </nav>
+        {patientId && activePatient.data ? (
+          <button type="button" onClick={() => showPatient(patientId)} className="max-w-48 truncate rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 transition-colors duration-150 hover:bg-teal-50">
+            {activePatient.data.fullName} · {activePatient.data.uhid}
+          </button>
+        ) : null}
+        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={openPalette} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-150 hover:bg-white">
+            <Search size={14} aria-hidden />
+            Search
+            <span className="text-slate-400">Ctrl+K</span>
+          </button>
+          <Button type="button" size="sm" onClick={openCreate}>
+            <UserPlus size={14} aria-hidden />
+            New patient
+          </Button>
+          <button type="button" onClick={showSettings} className={`inline-flex items-center gap-1 rounded px-2 py-1 text-sm ${view === "settings" ? "bg-teal-50 text-teal-800" : "text-slate-700"}`}>
+            <Settings size={14} aria-hidden />
+            Settings
+          </button>
+          <button type="button" aria-label="Keyboard shortcuts" onClick={() => setHelpOpen(true)} className="rounded p-1 text-slate-500 transition-colors duration-150 hover:bg-slate-100">
+            <CircleHelp size={16} />
+          </button>
+        </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
         {view === "registry" ? <PatientRegistry /> : null}
@@ -154,8 +160,8 @@ export function AppShell() {
         {view === "templates" ? (
           <TemplatesScreen registerSaver={registerSaver} saveEnabled={formMode === null} />
         ) : null}
-        {view === "trends" && patientId ? (
-          <div className="min-h-0 flex-1 overflow-auto p-4">
+        {view === "trends" ? (
+          <div className="min-h-0 flex-1 overflow-auto bg-slate-50 p-4">
             <TrendPanel patientId={patientId} />
           </div>
         ) : null}

@@ -23,6 +23,8 @@ type ShellState = {
   showVisit: (patientId: string, visitId: string) => void;
   showTrends: () => void;
   showVault: () => void;
+  selectPatient: (id: string) => void;
+  clearPatient: () => void;
 };
 
 export const useShell = create<ShellState>((set) => ({
@@ -57,8 +59,8 @@ export const useShell = create<ShellState>((set) => ({
       paletteOpen: false,
       formMode: null,
     }),
-  showTrends: () =>
-    set((state) => (state.patientId ? { view: "trends", paletteOpen: false, formMode: null } : state)),
-  showVault: () =>
-    set((state) => (state.patientId ? { view: "vault", paletteOpen: false, formMode: null } : state)),
+  showTrends: () => set({ view: "trends", paletteOpen: false, formMode: null }),
+  showVault: () => set({ view: "vault", paletteOpen: false, formMode: null }),
+  selectPatient: (id) => set({ patientId: id, visitId: null, paletteOpen: false, formMode: null }),
+  clearPatient: () => set({ patientId: null, visitId: null }),
 }));

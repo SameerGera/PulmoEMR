@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -97,7 +99,7 @@ export function FormularyScreen({ registerSaver, saveEnabled }: { registerSaver:
   }, [draft, activeFlag, selectedId, registerSaver, saveEnabled]);
 
   return (
-    <section className="grid min-h-0 flex-1 grid-cols-[22rem_1fr]">
+    <section className="grid min-h-0 flex-1 grid-cols-[22rem_1fr] bg-slate-50">
       <div className="flex min-h-0 flex-col border-r border-slate-200 bg-white">
         <div className="space-y-2 border-b border-slate-200 p-2">
           <Input
@@ -124,17 +126,21 @@ export function FormularyScreen({ registerSaver, saveEnabled }: { registerSaver:
           </Button>
         </div>
         {drugs.error ? <p className="px-2 py-1 text-sm text-red-700">{asIpcError(drugs.error).message}</p> : null}
-        <ul className="min-h-0 flex-1 overflow-auto">
+        <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-auto">
           {visible.map((drug) => (
             <li key={drug.id}>
               <button
                 type="button"
                 onClick={() => setSelectedId(drug.id)}
-                className={`block w-full px-2 py-1 text-left text-sm ${drug.id === selectedId ? "bg-teal-50" : ""} ${drug.isActive ? "" : "text-slate-400"}`}
+                className={`block w-full border-l-2 px-2 py-1.5 text-left text-sm transition-colors duration-150 hover:bg-slate-50 ${drug.id === selectedId ? "border-l-teal-600 bg-teal-50/70" : "border-l-transparent"} ${drug.isActive ? "" : "text-slate-400"}`}
               >
-                <span className="font-medium">{drug.brandName}</span>
-                <span className="ml-2 text-xs text-slate-500">
-                  {drug.formulation} {drug.strength}
+                <span className="flex items-center gap-1 font-medium">
+                  {drug.isFavorite ? <Star size={12} className="fill-amber-400 text-amber-500" aria-label="Favorite" /> : null}
+                  {drug.brandName}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                  <Badge className={drug.formulation === "MDI" || drug.formulation === "DPI" || drug.formulation === "RESPULE" ? "bg-teal-50 text-teal-800" : drug.formulation === "TAB" || drug.formulation === "CAP" ? "bg-slate-100 text-slate-700" : "bg-sky-50 text-sky-800"}>{drug.formulation}</Badge>
+                  {drug.strength}
                 </span>
                 <span className="block text-xs text-slate-500">{drug.genericSalt}</span>
               </button>
@@ -142,8 +148,9 @@ export function FormularyScreen({ registerSaver, saveEnabled }: { registerSaver:
           ))}
         </ul>
       </div>
+      <div className="min-h-0 overflow-auto p-6">
       <form
-        className="grid content-start gap-2 overflow-auto p-3 text-sm"
+        className="grid max-w-2xl content-start gap-2 rounded-xl border border-slate-200/90 bg-white p-4 text-sm shadow-xs"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -225,8 +232,11 @@ export function FormularyScreen({ registerSaver, saveEnabled }: { registerSaver:
           </button>
         ) : null}
         {error ? <p className="text-red-700">{error}</p> : null}
-        <Button type="submit" disabled={save.isPending}>Save</Button>
+        <div className="flex justify-end border-t border-slate-100 pt-3">
+          <Button type="submit" className="w-auto px-6" disabled={save.isPending}>Save</Button>
+        </div>
       </form>
+      </div>
     </section>
   );
 }

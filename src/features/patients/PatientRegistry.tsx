@@ -24,8 +24,8 @@ export function PatientRegistry() {
   }
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b border-slate-200 bg-white px-3 py-2">
+    <section className="flex min-h-0 flex-1 flex-col bg-slate-50 p-4">
+      <div className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-xs">
         <Input
           value={query}
           onChange={(event) => {
@@ -50,7 +50,7 @@ export function PatientRegistry() {
         />
       </div>
       {error ? <p className="px-3 py-2 text-sm text-red-700">{error}</p> : null}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="mt-3 min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200/90 bg-white shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>

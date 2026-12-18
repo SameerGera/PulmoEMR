@@ -139,7 +139,7 @@ export function RxGroupsScreen({ registerSaver, saveEnabled }: { registerSaver: 
   }, [meta, items, selectedId, registerSaver, saveEnabled]);
 
   return (
-    <section className="grid min-h-0 flex-1 grid-cols-[18rem_1fr]">
+    <section className="grid min-h-0 flex-1 grid-cols-[18rem_1fr] bg-slate-50">
       <div className="flex min-h-0 flex-col border-r border-slate-200 bg-white">
         <Button
           type="button"
@@ -154,13 +154,13 @@ export function RxGroupsScreen({ registerSaver, saveEnabled }: { registerSaver: 
         >
           New group
         </Button>
-        <ul className="min-h-0 flex-1 overflow-auto">
+        <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-auto">
           {(groups.data ?? []).map((group) => (
             <li key={group.id}>
               <button
                 type="button"
                 onClick={() => setSelectedId(group.id)}
-                className={`block w-full px-2 py-1 text-left text-sm ${group.id === selectedId ? "bg-teal-50" : ""}`}
+                className={`block w-full border-l-2 px-2 py-1.5 text-left text-sm transition-colors duration-150 hover:bg-slate-50 ${group.id === selectedId ? "border-l-teal-600 bg-teal-50/70" : "border-l-transparent"}`}
               >
                 {group.name}
                 <span className="block text-xs text-slate-500">{group.category}</span>
@@ -169,8 +169,9 @@ export function RxGroupsScreen({ registerSaver, saveEnabled }: { registerSaver: 
           ))}
         </ul>
       </div>
+      <div className="min-h-0 overflow-auto p-6">
       <form
-        className="min-h-0 space-y-2 overflow-auto p-3 text-sm"
+        className="max-w-2xl space-y-2 rounded-xl border border-slate-200/90 bg-white p-4 text-sm shadow-xs"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -282,8 +283,8 @@ export function RxGroupsScreen({ registerSaver, saveEnabled }: { registerSaver: 
           ))}
         </ul>
         {error ? <p className="text-red-700">{error}</p> : null}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>Save</Button>
+        <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+          <Button type="submit" className="w-auto px-6" disabled={save.isPending}>Save</Button>
           {selectedId ? (
             <button
               type="button"
@@ -307,6 +308,7 @@ export function RxGroupsScreen({ registerSaver, saveEnabled }: { registerSaver: 
           ) : null}
         </div>
       </form>
+      </div>
     </section>
   );
 

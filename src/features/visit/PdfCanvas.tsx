@@ -23,7 +23,12 @@ export function PdfCanvas({ pdfBase64 }: { pdfBase64: string }) {
     }
     let cancelled = false;
     target.replaceChildren();
-    const task = getDocument({ data: bytesFromBase64(pdfBase64) });
+    const options: { data: Uint8Array; enableScripting: false; isEvalSupported: false } = {
+      data: bytesFromBase64(pdfBase64),
+      enableScripting: false,
+      isEvalSupported: false,
+    };
+    const task = getDocument(options);
     void task.promise.then(async (pdf) => {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
         if (cancelled) {

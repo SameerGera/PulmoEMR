@@ -71,7 +71,7 @@ export function TemplatesScreen({ registerSaver, saveEnabled }: { registerSaver:
   }, [title, body, templateType, selectedId, registerSaver, saveEnabled]);
 
   return (
-    <section className="grid min-h-0 flex-1 grid-cols-[18rem_1fr]">
+    <section className="grid min-h-0 flex-1 grid-cols-[18rem_1fr] bg-slate-50">
       <div className="flex min-h-0 flex-col border-r border-slate-200 bg-white">
         <div className="space-y-2 border-b border-slate-200 p-2">
           <select value={filter} onChange={(event) => setFilter(event.target.value as TemplateType | "")} className="w-full rounded border border-slate-300 px-2 py-1 text-sm" aria-label="Template type">
@@ -94,10 +94,10 @@ export function TemplatesScreen({ registerSaver, saveEnabled }: { registerSaver:
             New template
           </Button>
         </div>
-        <ul className="min-h-0 flex-1 overflow-auto">
+        <ul className="min-h-0 flex-1 divide-y divide-slate-100 overflow-auto">
           {(templates.data ?? []).map((template) => (
             <li key={template.id}>
-              <button type="button" onClick={() => setSelectedId(template.id)} className={`block w-full px-2 py-1 text-left text-sm ${template.id === selectedId ? "bg-teal-50" : ""}`}>
+              <button type="button" onClick={() => setSelectedId(template.id)} className={`block w-full border-l-2 px-2 py-1.5 text-left text-sm transition-colors duration-150 hover:bg-slate-50 ${template.id === selectedId ? "border-l-teal-600 bg-teal-50/70" : "border-l-transparent"}`}>
                 {template.title}
                 <span className="block text-xs text-slate-500">{template.templateType}</span>
               </button>
@@ -105,8 +105,9 @@ export function TemplatesScreen({ registerSaver, saveEnabled }: { registerSaver:
           ))}
         </ul>
       </div>
+      <div className="min-h-0 overflow-auto p-6">
       <form
-        className="space-y-2 overflow-auto p-3 text-sm"
+        className="max-w-2xl space-y-2 rounded-xl border border-slate-200/90 bg-white p-4 text-sm shadow-xs"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -130,8 +131,8 @@ export function TemplatesScreen({ registerSaver, saveEnabled }: { registerSaver:
           <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={8} />
         </label>
         {error ? <p className="text-red-700">{error}</p> : null}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>Save</Button>
+        <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+          <Button type="submit" className="w-auto px-6" disabled={save.isPending}>Save</Button>
           {selectedId ? (
             <button
               type="button"
@@ -155,6 +156,7 @@ export function TemplatesScreen({ registerSaver, saveEnabled }: { registerSaver:
           ) : null}
         </div>
       </form>
+      </div>
     </section>
   );
 }
