@@ -628,6 +628,14 @@ pub fn finalize_visit(db: State<Db>, visit_id: String) -> Result<VisitBundle, Ap
             Some("draft") => {}
             Some(_) => return Err(AppError::validation("Visit status is invalid")),
         }
+        let bundle = load_bundle(tx, &visit_id)?;
+        let has_complaint = bundle.visit.chief_complaints.iter().any(|item| !item.symptom.trim().is_empty());
+        let has_diagnosis = bundle.visit.diagnoses.iter().any(|item| !item.label.trim().is_empty());
+        if !has_complaint && !has_diagnosis && bundle.items.is_empty() {
+            return Err(AppError::validation(
+                "Add at least a complaint, diagnosis, or prescription before finalizing.",
+            ));
+        }
         tx.execute(
             "UPDATE visits SET status = 'finalized', finalized_at = ?1, updated_at = ?1 WHERE id = ?2",
             params![now, visit_id],

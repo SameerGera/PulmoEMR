@@ -315,6 +315,13 @@ export function VisitPad({
     if (!id || status !== "draft") {
       return;
     }
+    const current = useVisitDraft.getState().bundle;
+    if (current && isBlankVisit(current)) {
+      const message = "Add at least a complaint, diagnosis, or prescription before finalizing.";
+      toast(message, "error");
+      setActionError(message);
+      return;
+    }
     try {
       await flushPersist();
       adoptBundle(await finalizeVisit(id));
@@ -524,6 +531,21 @@ export function VisitPad({
         }}
       >
         <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              const id = useShell.getState().patientId;
+              void flushPersist().then(() => {
+                if (id) {
+                  showPatient(id);
+                }
+              });
+            }}
+          >
+            ← Patient History
+          </Button>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-900">
               {patient.fullName} · {ageLabel(patient.ageYears, patient.dob)} / {patient.sex} · {patient.uhid}
@@ -1309,4 +1331,10 @@ function TemplateSelect({
       </Sheet>
     </>
   );
+}
+
+function isBlankVisit(bundle: VisitBundle): boolean {
+  const hasComplaint = bundle.visit.chiefComplaints.some((item) => item.symptom.trim() !== "");
+  const hasDiagnosis = bundle.visit.diagnoses.some((item) => item.label.trim() !== "");
+  return !hasComplaint && !hasDiagnosis && bundle.items.length === 0;
 }

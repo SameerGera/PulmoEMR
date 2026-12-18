@@ -11,8 +11,9 @@ import { SettingsScreen } from "../../features/settings/SettingsScreen";
 import { TemplatesScreen } from "../../features/templates/TemplatesScreen";
 import { TrendPanel } from "../../features/trends/TrendPanel";
 import { DocumentVault } from "../../features/vault/DocumentVault";
-import { getClinicSettings, getCloudBackupStatus, getPatient, runCloudBackup } from "../../lib/ipc";
-import { SHORTCUTS, isDismissChord, isNewPatientChord, isPaletteChord, isSaveChord, isSettingsChord } from "../../lib/shortcuts";
+import { getClinicSettings, getCloudBackupStatus, runCloudBackup } from "../../lib/ipc";
+import { SHORTCUTS, isBackChord, isDismissChord, isNewPatientChord, isPaletteChord, isSaveChord, isSettingsChord } from "../../lib/shortcuts";
+import { flushPersist } from "../../features/visit/persist";
 import { useShell } from "../../stores/shell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -35,17 +36,11 @@ export function AppShell() {
   const showTrends = useShell((state) => state.showTrends);
   const showVault = useShell((state) => state.showVault);
   const patientId = useShell((state) => state.patientId);
-  const showPatient = useShell((state) => state.showPatient);
   const [helpOpen, setHelpOpen] = useState(false);
   const saverRef = useRef<(() => void) | null>(null);
   const autoBackupStarted = useRef(false);
   const settings = useQuery({ queryKey: ["settings"], queryFn: getClinicSettings });
   const clinicName = settings.data?.clinicName.trim() || "PulmoEMR";
-  const activePatient = useQuery({
-    queryKey: ["patient", patientId],
-    queryFn: () => getPatient(patientId ?? ""),
-    enabled: Boolean(patientId),
-  });
   const navClass = (active: boolean) =>
     `rounded-full px-2.5 py-1 text-xs transition-colors duration-150 ${active ? "bg-white text-teal-800 shadow-xs" : "text-slate-600 hover:text-slate-900"}`;
 
@@ -100,7 +95,10 @@ export function AppShell() {
         }
         return;
       }
-      if (isDismissChord(event)) {
+      if (isDismissChord(event) || isBackChord(event)) {
+        if (event.defaultPrevented) {
+          return;
+        }
         if (helpOpen) {
           event.preventDefault();
           event.stopPropagation();
@@ -119,9 +117,18 @@ export function AppShell() {
           closePalette();
           return;
         }
-        if (document.querySelector("[data-slot='sheet-content'], [data-slot='dialog-content']")) {
+        if (overlayOpen()) {
           return;
         }
+        if (isDismissChord(event) && isEditableTarget(document.activeElement)) {
+          event.preventDefault();
+          event.stopPropagation();
+          document.activeElement.blur();
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        void navigateBack();
       }
     }
     window.addEventListener("keydown", onKeyDown, true);
@@ -140,11 +147,6 @@ export function AppShell() {
           <button type="button" onClick={showTrends} className={navClass(view === "trends")}>Trends</button>
           <button type="button" onClick={showVault} className={navClass(view === "vault")}>Documents</button>
         </nav>
-        {patientId && activePatient.data ? (
-          <button type="button" onClick={() => showPatient(patientId)} className="max-w-48 truncate rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700 transition-colors duration-150 hover:bg-teal-50">
-            {activePatient.data.fullName} · {activePatient.data.uhid}
-          </button>
-        ) : null}
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={openPalette} className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-150 hover:bg-white">
             <Search size={14} aria-hidden />
@@ -207,4 +209,46 @@ export function AppShell() {
       <Toaster />
     </div>
   );
+}
+
+function overlayOpen(): boolean {
+  return Boolean(
+    document.querySelector("[data-slot='dialog-content'], [data-slot='sheet-content'], [data-slot='popover-content'], [role='listbox']"),
+  );
+}
+
+function isEditableTarget(target: Element | null): target is HTMLElement {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+async function navigateBack(): Promise<void> {
+  const shell = useShell.getState();
+  if (shell.view === "visit") {
+    await flushPersist();
+    if (shell.patientId) {
+      shell.showPatient(shell.patientId);
+    } else {
+      shell.showRegistry();
+    }
+    return;
+  }
+  if (shell.view === "patient") {
+    shell.showRegistry();
+    return;
+  }
+  if (shell.view === "trends" || shell.view === "vault") {
+    if (shell.patientId) {
+      shell.showPatient(shell.patientId);
+    } else {
+      shell.showRegistry();
+    }
+    return;
+  }
+  if (shell.view !== "registry") {
+    shell.showRegistry();
+  }
 }

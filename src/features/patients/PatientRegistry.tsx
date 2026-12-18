@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { ageLabel, archivePatient, asIpcError, deletePatient, searchPatients, type PatientSummary } from "../../lib/ipc";
+import { startDraftVisit } from "../visit/startVisit";
+import { isRegistrySearchChord } from "../../lib/shortcuts";
 import { useShell } from "../../stores/shell";
 
 export function PatientRegistry() {
@@ -18,12 +20,48 @@ export function PatientRegistry() {
   const [includeArchived, setIncludeArchived] = useState(false);
   const [active, setActive] = useState(0);
   const [pendingDelete, setPendingDelete] = useState<PatientSummary | null>(null);
+  const [startingId, setStartingId] = useState<string | null>(null);
   const patients = useQuery({
     queryKey: ["patients", "registry", query, includeArchived],
     queryFn: () => searchPatients(query, query.trim() === "" ? 50 : 100, includeArchived),
   });
   const rows = patients.data ?? [];
   const error = patients.error ? asIpcError(patients.error).message : null;
+
+  useEffect(() => {
+    document.querySelector("[data-active='true']")?.scrollIntoView({ block: "nearest" });
+  }, [active, rows.length]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const shell = useShell.getState();
+      if (shell.view !== "registry" || shell.paletteOpen || shell.formMode || pendingDelete) {
+        return;
+      }
+      const target = event.target;
+      const typing = target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+      if (isRegistrySearchChord(event) && !typing) {
+        event.preventDefault();
+        document.querySelector<HTMLInputElement>("[aria-label='Filter patients']")?.focus();
+        return;
+      }
+      if (typing) {
+        return;
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActive((index) => Math.min(index + 1, Math.max(rows.length - 1, 0)));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive((index) => Math.max(index - 1, 0));
+      } else if (event.key === "Enter" && !(target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        openActive();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingDelete, rows]);
 
   function openActive() {
     const patient = rows[active];
@@ -113,7 +151,7 @@ export function PatientRegistry() {
                 key={patient.id}
                 tabIndex={0}
                 data-active={index === active}
-                className="cursor-pointer"
+                className="cursor-pointer hover:bg-teal-50"
                 onClick={() => showPatient(patient.id)}
                 onFocus={() => setActive(index)}
                 onKeyDown={(event) => {
@@ -134,7 +172,25 @@ export function PatientRegistry() {
                 <TableCell>{patient.sex}</TableCell>
                 <TableCell>{patient.phone ?? "—"}</TableCell>
                 <TableCell>
-                  <div className="flex justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+                  <div className="flex flex-wrap justify-end gap-1" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+                    <Button type="button" size="sm" variant="outline" onClick={() => showPatient(patient.id)}>
+                      View History
+                    </Button>
+                    {patient.archivedAt ? null : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={startingId === patient.id}
+                        onClick={() => {
+                          setStartingId(patient.id);
+                          void startDraftVisit(patient.id)
+                            .catch((err: unknown) => toast(asIpcError(err).message, "error"))
+                            .finally(() => setStartingId(null));
+                        }}
+                      >
+                        New Visit
+                      </Button>
+                    )}
                     {patient.archivedAt ? (
                       <Button type="button" size="sm" variant="ghost" onClick={() => archive.mutate({ id: patient.id, archived: false })}>
                         Restore

@@ -101,6 +101,14 @@ pub fn search_patients(
             return collect_summaries(rows);
         }
         let pattern = format!("%{}%", escape_like(trimmed));
+        let digits = phone_digits(trimmed);
+        let digit_pattern = if digits.len() >= 10 {
+            format!("%{}%", &digits[digits.len() - 10..])
+        } else if digits.is_empty() {
+            String::new()
+        } else {
+            format!("%{}%", digits)
+        };
         let capped = i64::from(limit.clamp(1, 100));
         let mut stmt = conn.prepare(
             "SELECT id, uhid, full_name, phone, sex, dob, age_years, archived_at,
@@ -109,11 +117,12 @@ pub fn search_patients(
              WHERE (?3 = 1 OR archived_at IS NULL)
                AND (full_name COLLATE NOCASE LIKE ?1 ESCAPE '\\'
                 OR IFNULL(phone, '') LIKE ?1 ESCAPE '\\'
-                OR uhid COLLATE NOCASE LIKE ?1 ESCAPE '\\')
+                OR uhid COLLATE NOCASE LIKE ?1 ESCAPE '\\'
+                OR (?4 != '' AND REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(phone, ''), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') LIKE ?4 ESCAPE '\\'))
              ORDER BY updated_at DESC
              LIMIT ?2",
         )?;
-        let rows = stmt.query_map(params![pattern, capped, include_archived], map_summary)?;
+        let rows = stmt.query_map(params![pattern, capped, include_archived, digit_pattern], map_summary)?;
         collect_summaries(rows)
     })
 }
@@ -300,8 +309,8 @@ fn clean_patient(input: PatientInput) -> Result<CleanPatient, AppError> {
         }
     };
     if let Some(age) = input.age_years {
-        if !(0..=130).contains(&age) {
-            return Err(AppError::validation("Age must be between 0 and 130"));
+        if !(1..=120).contains(&age) {
+            return Err(AppError::validation("Age must be between 1 and 120."));
         }
     }
     let smoking_pack_years = if smoking_status == "never" {
@@ -312,11 +321,6 @@ fn clean_patient(input: PatientInput) -> Result<CleanPatient, AppError> {
     if let Some(pack_years) = smoking_pack_years {
         if !pack_years.is_finite() || !(0.0..=300.0).contains(&pack_years) {
             return Err(AppError::validation("Pack-years must be between 0 and 300"));
-        }
-    }
-    if let Some(age) = input.age_years {
-        if age == 0 && clean_dob(input.dob.clone())?.is_none() {
-            return Err(AppError::validation("Age 0 needs a date of birth. Leave age blank if it is unknown."));
         }
     }
     Ok(CleanPatient {
@@ -355,6 +359,10 @@ fn blank_to_none(value: Option<String>) -> Option<String> {
             Some(trimmed.to_string())
         }
     })
+}
+
+fn phone_digits(value: &str) -> String {
+    value.chars().filter(|ch| ch.is_ascii_digit()).collect()
 }
 
 fn escape_like(value: &str) -> String {

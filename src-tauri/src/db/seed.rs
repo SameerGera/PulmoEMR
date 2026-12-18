@@ -71,13 +71,8 @@ pub fn seed_if_empty(conn: &mut rusqlite::Connection) -> Result<(), AppError> {
     let seed: SeedFile = serde_json::from_str(include_str!("seeds/starter.json"))
         .map_err(|err| AppError::validation(format!("starter formulary is invalid: {err}")))?;
     with_immediate(conn, |tx| {
-        let existing = tx.query_row("SELECT 1 FROM formulary_drugs LIMIT 1", [], |row| {
-            row.get::<_, i64>(0)
-        });
-        match existing {
-            Ok(_) => return Ok(()),
-            Err(rusqlite::Error::QueryReturnedNoRows) => {}
-            Err(err) => return Err(err.into()),
+        if !clinic_is_fresh(tx)? {
+            return Ok(());
         }
         let now = now_iso();
         for drug in &seed.drugs {
@@ -91,6 +86,23 @@ pub fn seed_if_empty(conn: &mut rusqlite::Connection) -> Result<(), AppError> {
         }
         Ok(())
     })
+}
+
+fn clinic_is_fresh(tx: &Transaction) -> Result<bool, AppError> {
+    for sql in [
+        "SELECT 1 FROM formulary_drugs LIMIT 1",
+        "SELECT 1 FROM rx_groups LIMIT 1",
+        "SELECT 1 FROM clinical_templates LIMIT 1",
+        "SELECT 1 FROM patients LIMIT 1",
+        "SELECT 1 FROM visits LIMIT 1",
+    ] {
+        match tx.query_row(sql, [], |row| row.get::<_, i64>(0)) {
+            Ok(_) => return Ok(false),
+            Err(rusqlite::Error::QueryReturnedNoRows) => {}
+            Err(err) => return Err(err.into()),
+        }
+    }
+    Ok(true)
 }
 
 fn parse_formulation(value: &str) -> Result<&str, AppError> {

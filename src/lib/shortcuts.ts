@@ -9,7 +9,10 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "palette", chord: "Ctrl+K", label: "Search", active: true },
   { id: "newPatient", chord: "Ctrl+N", label: "New patient", active: true },
   { id: "settings", chord: "Ctrl+,", label: "Settings", active: true },
-  { id: "dismiss", chord: "Esc", label: "Close", active: true },
+  { id: "dismiss", chord: "Esc", label: "Close modal / Blur / Back", active: true },
+  { id: "back", chord: "Alt+←", label: "Back", active: true },
+  { id: "registrySearch", chord: "/", label: "Focus Registry search", active: true },
+  { id: "registryBrowse", chord: "↑/↓ + Enter", label: "Browse & open patient", active: true },
   { id: "save", chord: "Ctrl+S", label: "Save", active: true },
   { id: "complaints", chord: "Alt+1", label: "Complaints", active: true },
   { id: "vitals", chord: "Alt+2", label: "Vitals", active: true },
@@ -53,6 +56,14 @@ export function isSaveChord(event: KeyboardEvent): boolean {
 
 export function isDismissChord(event: KeyboardEvent): boolean {
   return event.key === "Escape" && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
+}
+
+export function isBackChord(event: KeyboardEvent): boolean {
+  return event.key === "ArrowLeft" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.repeat;
+}
+
+export function isRegistrySearchChord(event: KeyboardEvent): boolean {
+  return event.key === "/" && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && !event.repeat;
 }
 
 export function isNewVisitChord(event: KeyboardEvent): boolean {

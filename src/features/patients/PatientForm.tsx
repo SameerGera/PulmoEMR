@@ -4,8 +4,10 @@ import {
   asIpcError,
   createPatient,
   getPatient,
+  searchPatients,
   updatePatient,
   type PatientInput,
+  type PatientSummary,
   type Sex,
   type SmokingStatus,
 } from "../../lib/ipc";
@@ -15,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { trapTab } from "../../lib/focusTrap";
+import { phoneDigits, phonesMatch } from "../../lib/phone";
 import { useShell } from "../../stores/shell";
 
 type Saver = (() => void) | null;
@@ -46,6 +49,8 @@ export function PatientForm({ registerSaver }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [cigsPerDay, setCigsPerDay] = useState("");
   const [yearsSmoked, setYearsSmoked] = useState("");
+  const [dupQuery, setDupQuery] = useState({ name: "", phone: "" });
+  const [duplicates, setDuplicates] = useState<PatientSummary[]>([]);
 
   const existing = useQuery({
     queryKey: ["patient", patientId],
@@ -57,6 +62,9 @@ export function PatientForm({ registerSaver }: Props) {
     if (formMode === "create") {
       setDraft(EMPTY);
       setError(null);
+      window.setTimeout(() => {
+        document.querySelector<HTMLInputElement>("[data-patient-name='1']")?.focus();
+      }, 0);
     }
   }, [formMode]);
 
@@ -95,6 +103,13 @@ export function PatientForm({ registerSaver }: Props) {
 
   function submit() {
     setError(null);
+    if (draft.ageYears !== null && !draft.dob) {
+      const age = draft.ageYears;
+      if (!Number.isFinite(age) || age <= 0 || age > 120) {
+        setError("Age must be between 1 and 120.");
+        return;
+      }
+    }
     save.mutate(draft);
   }
 
@@ -102,6 +117,59 @@ export function PatientForm({ registerSaver }: Props) {
     registerSaver(() => submit());
     return () => registerSaver(null);
   }, [draft, formMode, patientId, registerSaver]);
+
+  useEffect(() => {
+    if (formMode !== "create") {
+      setDuplicates([]);
+      return;
+    }
+    const handle = window.setTimeout(() => {
+      setDupQuery({ name: draft.fullName.trim(), phone: (draft.phone ?? "").trim() });
+    }, 300);
+    return () => window.clearTimeout(handle);
+  }, [draft.fullName, draft.phone, formMode]);
+
+  useEffect(() => {
+    if (formMode !== "create") {
+      return;
+    }
+    const name = dupQuery.name;
+    const phone = dupQuery.phone;
+    const digits = phoneDigits(phone);
+    const last10 = digits.length >= 10 ? digits.slice(-10) : digits;
+    if (name.length < 2 && digits.length < 6) {
+      setDuplicates([]);
+      return;
+    }
+    let cancelled = false;
+    void Promise.all([
+      name.length >= 2 ? searchPatients(name, 20) : Promise.resolve([]),
+      digits.length >= 6 ? searchPatients(phone, 20) : Promise.resolve([]),
+      digits.length >= 6 ? searchPatients(digits, 20) : Promise.resolve([]),
+      last10 !== digits && last10.length >= 6 ? searchPatients(last10, 20) : Promise.resolve([]),
+    ]).then(([byName, byPhone, byDigits, byLast10]) => {
+      if (cancelled) {
+        return;
+      }
+      const seen = new Set<string>();
+      const matches: PatientSummary[] = [];
+      for (const patient of [...byName, ...byPhone, ...byDigits, ...byLast10]) {
+        if (seen.has(patient.id) || !isDuplicateMatch(patient, name, phone)) {
+          continue;
+        }
+        seen.add(patient.id);
+        matches.push(patient);
+      }
+      setDuplicates(matches);
+    }).catch(() => {
+      if (!cancelled) {
+        setDuplicates([]);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dupQuery, formMode]);
 
   if (!formMode) {
     return null;
@@ -127,6 +195,7 @@ export function PatientForm({ registerSaver }: Props) {
             Name
             <input
               autoFocus
+              data-patient-name="1"
               required
               value={draft.fullName}
               onChange={(event) => setDraft({ ...draft, fullName: event.target.value })}
@@ -165,6 +234,9 @@ export function PatientForm({ registerSaver }: Props) {
           <label className="flex flex-col gap-1">
             Age (years)
             <input
+              type="number"
+              min={1}
+              max={120}
               value={draft.ageYears ?? ""}
               onChange={(event) => {
                 const raw = event.target.value.trim();
@@ -273,6 +345,21 @@ export function PatientForm({ registerSaver }: Props) {
             />
           </label>
         </div>
+        {formMode === "create" && duplicates.length > 0 ? (
+          <div className="mx-3 mb-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+            <p className="font-medium">Possible existing patient</p>
+            <ul className="mt-1 space-y-1">
+              {duplicates.map((patient) => (
+                <li key={patient.id} className="flex flex-wrap items-center justify-between gap-2">
+                  <span>{patient.fullName} · {patient.uhid} · {patient.phone ?? "No phone"}</span>
+                  <Button type="button" size="sm" variant="outline" onClick={() => showPatient(patient.id)}>
+                    Open Existing Patient
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {error ? <p className="px-3 pb-2 text-sm text-red-700">{error}</p> : null}
         {existing.error ? <p className="px-3 pb-2 text-sm text-red-700">{asIpcError(existing.error).message}</p> : null}
         <div className="flex justify-end gap-2 border-t border-slate-200 px-3 py-2">
@@ -283,4 +370,9 @@ export function PatientForm({ registerSaver }: Props) {
       </SheetContent>
     </Sheet>
   );
+}
+
+function isDuplicateMatch(patient: PatientSummary, name: string, phone: string): boolean {
+  const nameMatch = name.length >= 2 && patient.fullName.trim().toLowerCase() === name.toLowerCase();
+  return nameMatch || phonesMatch(phone, patient.phone ?? "");
 }
