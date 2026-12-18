@@ -69,7 +69,8 @@ pub fn load_client(root: &Path) -> Result<OAuthClient, AppError> {
     }
     let path = root.join("google_oauth.json");
     let raw = std::fs::read_to_string(&path).map_err(|_| missing_oauth())?;
-    let parsed: InstalledFile = serde_json::from_str(&raw).map_err(|_| missing_oauth())?;
+    let raw = raw.trim_start_matches('\u{feff}');
+    let parsed: InstalledFile = serde_json::from_str(raw).map_err(|_| missing_oauth())?;
     let client_id = parsed.installed.client_id.trim().to_string();
     let client_secret = parsed.installed.client_secret.trim().to_string();
     if client_id.is_empty() || client_secret.is_empty() {

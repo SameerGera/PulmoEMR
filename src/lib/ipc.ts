@@ -552,6 +552,16 @@ export function setBackupPassphrase(passphrase: string, remember: boolean): Prom
   return command<CloudBackupStatus>("set_backup_passphrase", { passphrase, remember });
 }
 
+export function clearBackupPassphrase(): Promise<CloudBackupStatus> {
+  return command<CloudBackupStatus>("clear_backup_passphrase");
+}
+
+export type CloudBackupProgress = {
+  stage: string;
+  percent: number;
+  detail: string | null;
+};
+
 export function setAutoBackupEnabled(enabled: boolean): Promise<CloudBackupStatus> {
   return command<CloudBackupStatus>("set_auto_backup_enabled", { enabled });
 }

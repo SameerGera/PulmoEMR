@@ -75,6 +75,7 @@ pub fn run() {
             commands::cloud::connect_google_drive,
             commands::cloud::disconnect_google_drive,
             commands::cloud::set_backup_passphrase,
+            commands::cloud::clear_backup_passphrase,
             commands::cloud::set_auto_backup_enabled,
             commands::cloud::set_sync_attachments_enabled,
             commands::cloud::run_cloud_backup,

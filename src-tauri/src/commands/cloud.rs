@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::{params, OptionalExtension};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::cloud::{crypto, drive, oauth};
 use crate::db::{self, now_iso};
@@ -128,6 +128,12 @@ pub fn set_backup_passphrase(
     } else {
         oauth::delete_passphrase()?;
     }
+    status(&app, &db)
+}
+
+#[tauri::command]
+pub fn clear_backup_passphrase(app: AppHandle, db: State<Db>) -> Result<CloudBackupStatus, AppError> {
+    oauth::delete_passphrase()?;
     status(&app, &db)
 }
 
@@ -313,11 +319,13 @@ async fn backup_inner(
     let token = require_token(&root, db, cache).await?;
     let folder = ensure_backup_folder(db, &token).await?;
 
+    emit_progress(app, "Snapshotting database...", 15, None);
     let tmp = crypto::backup_tmp_dir(&root)?;
     let snap_path = crypto::temp_path(&tmp, "snap", "db");
     let snap = crypto::TempFileGuard::new(snap_path.clone());
     db.with_conn_mut(|conn| crypto::vacuum_snapshot(conn, snap.path()))?;
 
+    emit_progress(app, "Compressing & encrypting backup...", 35, None);
     let pass = passphrase.clone();
     let snap_for_encrypt = snap.path().to_path_buf();
     let encrypted = tauri::async_runtime::spawn_blocking(move || {
@@ -327,12 +335,12 @@ async fn backup_inner(
     .await
     .map_err(|err| AppError::io(err.to_string()))??;
 
+    emit_progress(app, "Uploading encrypted database to Google Drive...", 60, None);
     let filename = format!(
         "pulmoemr_backup_{}.pulmo.enc",
         chrono::Local::now().format("%Y%m%d_%H%M%S")
     );
     let uploaded = drive::upload_bytes_resumable(&token, &folder, &filename, &encrypted).await?;
-    drive::prune_db_backups(&token, &folder).await?;
     let size = uploaded
         .size
         .and_then(|value| value.parse::<i64>().ok())
@@ -352,7 +360,7 @@ async fn backup_inner(
         Ok(row.sync_attachments_enabled)
     })?;
     if sync {
-        let skipped = sync_attachments(&root, db, &token, &passphrase).await?;
+        let skipped = sync_attachments(app, &root, db, &token, &passphrase).await?;
         if skipped > 0 {
             let message = format!("DB backed up; {skipped} attachment(s) skipped");
             db.with_immediate(|tx| {
@@ -364,10 +372,18 @@ async fn backup_inner(
             })?;
         }
     }
+    emit_progress(app, "Finalizing & pruning old snapshots...", 100, None);
+    drive::prune_db_backups(&token, &folder).await?;
     Ok(())
 }
 
-async fn sync_attachments(root: &Path, db: &Db, token: &str, passphrase: &str) -> Result<i64, AppError> {
+async fn sync_attachments(
+    app: &AppHandle,
+    root: &Path,
+    db: &Db,
+    token: &str,
+    passphrase: &str,
+) -> Result<i64, AppError> {
     let folder = ensure_attachments_folder(db, token).await?;
     let pending = db.with_conn(|conn| {
         let mut stmt = conn.prepare(
@@ -383,7 +399,19 @@ async fn sync_attachments(root: &Path, db: &Db, token: &str, passphrase: &str) -
     })?;
     let existing = drive::list_folder_files_map(token, &folder).await?;
     let mut skipped = 0i64;
-    for (sha256, relative) in pending {
+    let total = pending.len();
+    for (index, (sha256, relative)) in pending.into_iter().enumerate() {
+        let percent = if total == 0 {
+            95
+        } else {
+            (75 + ((index + 1) * 20 / total)).min(95) as u8
+        };
+        emit_progress(
+            app,
+            &format!("Syncing attachments ({}/{total})...", index + 1),
+            percent,
+            None,
+        );
         let drive_name = format!("{sha256}.att.enc");
         if let Some(file_id) = existing.get(&drive_name) {
             let size = local_attachment_size(root, &relative).unwrap_or(0);
@@ -588,6 +616,25 @@ async fn ensure_attachments_folder(db: &Db, token: &str) -> Result<String, AppEr
         Ok(())
     })?;
     Ok(id)
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CloudBackupProgress {
+    stage: String,
+    percent: u8,
+    detail: Option<String>,
+}
+
+fn emit_progress(app: &AppHandle, stage: &str, percent: u8, detail: Option<String>) {
+    let _ = app.emit(
+        "cloud-backup-progress",
+        CloudBackupProgress {
+            stage: stage.to_string(),
+            percent,
+            detail,
+        },
+    );
 }
 
 fn status(app: &AppHandle, db: &Db) -> Result<CloudBackupStatus, AppError> {
