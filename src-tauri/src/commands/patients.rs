@@ -1,10 +1,13 @@
+use std::path::{Path, PathBuf};
+
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, State};
 use uuid::Uuid;
 
 use crate::db::now_iso;
 use crate::error::AppError;
+use crate::paths;
 use crate::state::Db;
 
 #[derive(Debug, Serialize)]
@@ -17,6 +20,8 @@ pub struct PatientSummary {
     pub sex: String,
     pub dob: Option<String>,
     pub age_years: Option<i64>,
+    pub archived_at: Option<String>,
+    pub finalized_visit_count: i64,
 }
 
 #[derive(Debug, Serialize)]
@@ -78,33 +83,99 @@ pub fn search_patients(
     db: State<Db>,
     query: String,
     limit: u32,
+    include_archived: Option<bool>,
 ) -> Result<Vec<PatientSummary>, AppError> {
     let trimmed = query.trim();
+    let include_archived = if include_archived.unwrap_or(false) { 1 } else { 0 };
     db.with_conn(|conn| {
         if trimmed.is_empty() {
             let mut stmt = conn.prepare(
-                "SELECT id, uhid, full_name, phone, sex, dob, age_years
+                "SELECT id, uhid, full_name, phone, sex, dob, age_years, archived_at,
+                        (SELECT COUNT(*) FROM visits WHERE visits.patient_id = patients.id AND status = 'finalized')
                  FROM patients
+                 WHERE (?1 = 1 OR archived_at IS NULL)
                  ORDER BY updated_at DESC
                  LIMIT 50",
             )?;
-            let rows = stmt.query_map([], map_summary)?;
+            let rows = stmt.query_map([include_archived], map_summary)?;
             return collect_summaries(rows);
         }
         let pattern = format!("%{}%", escape_like(trimmed));
         let capped = i64::from(limit.clamp(1, 100));
         let mut stmt = conn.prepare(
-            "SELECT id, uhid, full_name, phone, sex, dob, age_years
+            "SELECT id, uhid, full_name, phone, sex, dob, age_years, archived_at,
+                    (SELECT COUNT(*) FROM visits WHERE visits.patient_id = patients.id AND status = 'finalized')
              FROM patients
-             WHERE full_name COLLATE NOCASE LIKE ?1 ESCAPE '\\'
+             WHERE (?3 = 1 OR archived_at IS NULL)
+               AND (full_name COLLATE NOCASE LIKE ?1 ESCAPE '\\'
                 OR IFNULL(phone, '') LIKE ?1 ESCAPE '\\'
-                OR uhid COLLATE NOCASE LIKE ?1 ESCAPE '\\'
+                OR uhid COLLATE NOCASE LIKE ?1 ESCAPE '\\')
              ORDER BY updated_at DESC
              LIMIT ?2",
         )?;
-        let rows = stmt.query_map(params![pattern, capped], map_summary)?;
+        let rows = stmt.query_map(params![pattern, capped, include_archived], map_summary)?;
         collect_summaries(rows)
     })
+}
+
+#[tauri::command]
+pub fn archive_patient(db: State<Db>, patient_id: String, archived: bool) -> Result<(), AppError> {
+    let patient_id = require_patient_id(patient_id)?;
+    db.with_immediate(|tx| {
+        let changed = tx.execute(
+            "UPDATE patients SET archived_at = ?1, updated_at = ?2 WHERE id = ?3",
+            params![if archived { Some(now_iso()) } else { None }, now_iso(), patient_id],
+        )?;
+        if changed == 0 {
+            return Err(AppError::not_found("patient not found"));
+        }
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn delete_patient(app: AppHandle, db: State<Db>, patient_id: String) -> Result<(), AppError> {
+    let patient_id = require_patient_id(patient_id)?;
+    let root = paths::clinic_root(&app)?;
+    let paths_to_remove = db.with_immediate(|tx| {
+        let exists: Option<String> = tx
+            .query_row("SELECT id FROM patients WHERE id = ?1", [&patient_id], |row| row.get(0))
+            .optional()?;
+        if exists.is_none() {
+            return Err(AppError::not_found("patient not found"));
+        }
+        let finalized: i64 = tx.query_row(
+            "SELECT COUNT(*) FROM visits WHERE patient_id = ?1 AND status = 'finalized'",
+            [&patient_id],
+            |row| row.get(0),
+        )?;
+        if finalized > 0 {
+            return Err(AppError::validation(
+                "Cannot permanently delete a patient with finalized visits. Archive them instead.",
+            ));
+        }
+        let mut stmt = tx.prepare("SELECT relative_path FROM visit_attachments WHERE patient_id = ?1")?;
+        let rows = stmt.query_map([&patient_id], |row| row.get::<_, String>(0))?;
+        let mut relative_paths = Vec::new();
+        for row in rows {
+            relative_paths.push(row?);
+        }
+        drop(stmt);
+        tx.execute(
+            "DELETE FROM visit_addenda WHERE visit_id IN (SELECT id FROM visits WHERE patient_id = ?1)",
+            [&patient_id],
+        )?;
+        tx.execute("DELETE FROM visits WHERE patient_id = ?1", [&patient_id])?;
+        tx.execute("DELETE FROM visit_attachments WHERE patient_id = ?1", [&patient_id])?;
+        tx.execute("DELETE FROM patients WHERE id = ?1", [&patient_id])?;
+        Ok(relative_paths)
+    })?;
+    for relative in paths_to_remove {
+        if let Ok(path) = safe_attachment_path(&root, &relative) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -330,7 +401,37 @@ fn map_summary(row: &rusqlite::Row<'_>) -> rusqlite::Result<PatientSummary> {
         sex: row.get(4)?,
         dob: row.get(5)?,
         age_years: row.get(6)?,
+        archived_at: row.get(7)?,
+        finalized_visit_count: row.get(8)?,
     })
+}
+
+fn require_patient_id(patient_id: String) -> Result<String, AppError> {
+    let trimmed = patient_id.trim().to_string();
+    if trimmed.is_empty() {
+        return Err(AppError::validation("Patient id is required"));
+    }
+    Ok(trimmed)
+}
+
+fn safe_attachment_path(root: &Path, relative: &str) -> Result<PathBuf, AppError> {
+    if relative.contains('\0') || relative.contains("..") {
+        return Err(AppError::validation("Attachment path is outside the clinic folder"));
+    }
+    let normalized = relative.replace('\\', "/");
+    if !normalized.starts_with("attachments/") || Path::new(relative).is_absolute() {
+        return Err(AppError::validation("Attachment path is outside the clinic folder"));
+    }
+    let path = root.join(relative);
+    if !path.exists() {
+        return Ok(path);
+    }
+    let canon = path.canonicalize()?;
+    let root_canon = root.join("attachments").canonicalize()?;
+    if !canon.starts_with(&root_canon) {
+        return Err(AppError::validation("Attachment path is outside the clinic folder"));
+    }
+    Ok(canon)
 }
 
 fn map_patient(row: &rusqlite::Row<'_>) -> rusqlite::Result<Patient> {

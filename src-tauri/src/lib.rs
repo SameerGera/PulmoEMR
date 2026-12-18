@@ -39,6 +39,8 @@ pub fn run() {
             commands::patients::get_patient,
             commands::patients::create_patient,
             commands::patients::update_patient,
+            commands::patients::archive_patient,
+            commands::patients::delete_patient,
             commands::formulary::list_formulary,
             commands::formulary::get_formulary_drug,
             commands::formulary::create_formulary_drug,

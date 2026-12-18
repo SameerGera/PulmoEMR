@@ -1,17 +1,26 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ageLabel, asIpcError, searchPatients } from "../../lib/ipc";
+import { toast } from "@/components/ui/toast";
+import { ageLabel, archivePatient, asIpcError, deletePatient, searchPatients, type PatientSummary } from "../../lib/ipc";
 import { useShell } from "../../stores/shell";
 
 export function PatientRegistry() {
+  const queryClient = useQueryClient();
   const showPatient = useShell((state) => state.showPatient);
+  const patientId = useShell((state) => state.patientId);
+  const clearPatient = useShell((state) => state.clearPatient);
   const [query, setQuery] = useState("");
+  const [includeArchived, setIncludeArchived] = useState(false);
   const [active, setActive] = useState(0);
+  const [pendingDelete, setPendingDelete] = useState<PatientSummary | null>(null);
   const patients = useQuery({
-    queryKey: ["patients", "registry", query],
-    queryFn: () => searchPatients(query, query.trim() === "" ? 50 : 100),
+    queryKey: ["patients", "registry", query, includeArchived],
+    queryFn: () => searchPatients(query, query.trim() === "" ? 50 : 100, includeArchived),
   });
   const rows = patients.data ?? [];
   const error = patients.error ? asIpcError(patients.error).message : null;
@@ -23,9 +32,34 @@ export function PatientRegistry() {
     }
   }
 
+  async function afterChange(id: string, message: string, clearSelection: boolean) {
+    if (clearSelection && patientId === id) {
+      clearPatient();
+    }
+    await queryClient.invalidateQueries({ queryKey: ["patients"] });
+    await queryClient.invalidateQueries({ queryKey: ["patient"] });
+    toast(message);
+  }
+
+  const archive = useMutation({
+    mutationFn: ({ id, archived }: { id: string; archived: boolean }) => archivePatient(id, archived),
+    onSuccess: async (_value, variables) => {
+      await afterChange(variables.id, variables.archived ? "Patient archived" : "Patient restored", variables.archived);
+    },
+    onError: (err) => toast(asIpcError(err).message, "error"),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deletePatient(id),
+    onSuccess: async (_value, id) => {
+      setPendingDelete(null);
+      await afterChange(id, "Patient deleted", true);
+    },
+    onError: (err) => toast(asIpcError(err).message, "error"),
+  });
+
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-slate-50 p-4">
-      <div className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-xs">
+      <div className="flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-xs">
         <Input
           value={query}
           onChange={(event) => {
@@ -48,6 +82,17 @@ export function PatientRegistry() {
           className=""
           aria-label="Filter patients"
         />
+        <label className="flex shrink-0 items-center gap-2 text-xs text-slate-600">
+          <input
+            type="checkbox"
+            checked={includeArchived}
+            onChange={(event) => {
+              setIncludeArchived(event.target.checked);
+              setActive(0);
+            }}
+          />
+          Show archived
+        </label>
       </div>
       {error ? <p className="px-3 py-2 text-sm text-red-700">{error}</p> : null}
       <div className="mt-3 min-h-0 flex-1 overflow-auto rounded-xl border border-slate-200/90 bg-white shadow-xs">
@@ -59,6 +104,7 @@ export function PatientRegistry() {
               <TableHead>Age</TableHead>
               <TableHead>Sex</TableHead>
               <TableHead>Phone</TableHead>
+              <TableHead> </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -78,10 +124,33 @@ export function PatientRegistry() {
                 }}
               >
                 <TableCell className="font-mono text-xs">{patient.uhid}</TableCell>
-                <TableCell className="max-w-xs truncate">{patient.fullName}</TableCell>
+                <TableCell className="max-w-xs truncate">
+                  <span className="inline-flex items-center gap-2">
+                    {patient.fullName}
+                    {patient.archivedAt ? <Badge variant="outline">Archived</Badge> : null}
+                  </span>
+                </TableCell>
                 <TableCell>{ageLabel(patient.ageYears, patient.dob)}</TableCell>
                 <TableCell>{patient.sex}</TableCell>
                 <TableCell>{patient.phone ?? "—"}</TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+                    {patient.archivedAt ? (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => archive.mutate({ id: patient.id, archived: false })}>
+                        Restore
+                      </Button>
+                    ) : (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => archive.mutate({ id: patient.id, archived: true })}>
+                        Archive
+                      </Button>
+                    )}
+                    {patient.finalizedVisitCount === 0 ? (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setPendingDelete(patient)}>
+                        Delete
+                      </Button>
+                    ) : null}
+                  </div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -90,6 +159,24 @@ export function PatientRegistry() {
           <p className="px-3 py-6 text-sm text-slate-500">No patients</p>
         ) : null}
       </div>
+      {pendingDelete ? (
+        <Dialog open onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete patient</DialogTitle>
+            </DialogHeader>
+            <p className="px-3 py-2 text-sm text-slate-700">
+              Permanently delete {pendingDelete.fullName} ({pendingDelete.uhid})? Draft visits and attachments will be removed.
+            </p>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setPendingDelete(null)}>Cancel</Button>
+              <Button type="button" variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(pendingDelete.id)}>
+                Delete
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </section>
   );
 }

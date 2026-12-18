@@ -187,13 +187,6 @@ export function AppShell() {
         ) : null}
         {view === "vault" ? <DocumentVault /> : null}
       </main>
-      <footer className="flex flex-wrap gap-3 border-t border-slate-200 bg-white px-3 py-1 text-xs text-slate-500">
-        {SHORTCUTS.filter((shortcut) => shortcut.active).map((shortcut) => (
-          <span key={shortcut.id}>
-            {shortcut.chord} {shortcut.label}
-          </span>
-        ))}
-      </footer>
       {paletteOpen ? <CommandPalette /> : null}
       {formMode ? <PatientForm registerSaver={registerSaver} /> : null}
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>

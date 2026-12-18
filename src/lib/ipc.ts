@@ -61,6 +61,8 @@ export type PatientSummary = {
   sex: Sex;
   dob: string | null;
   ageYears: number | null;
+  archivedAt: string | null;
+  finalizedVisitCount: number;
 };
 
 export type Patient = {
@@ -123,8 +125,16 @@ export function updateClinicSettings(input: UpdateClinicSettings): Promise<Clini
   return command<ClinicSettings>("update_clinic_settings", { input });
 }
 
-export function searchPatients(query: string, limit: number): Promise<PatientSummary[]> {
-  return command<PatientSummary[]>("search_patients", { query, limit });
+export function searchPatients(query: string, limit: number, includeArchived = false): Promise<PatientSummary[]> {
+  return command<PatientSummary[]>("search_patients", { query, limit, includeArchived });
+}
+
+export function archivePatient(patientId: string, archived: boolean): Promise<void> {
+  return command<void>("archive_patient", { patientId, archived });
+}
+
+export function deletePatient(patientId: string): Promise<void> {
+  return command<void>("delete_patient", { patientId });
 }
 
 export function getPatient(id: string): Promise<Patient> {
